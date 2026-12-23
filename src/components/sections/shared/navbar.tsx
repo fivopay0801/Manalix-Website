@@ -1,6 +1,6 @@
 "use client";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
-import { ChevronDown, Menu, XIcon, Building2, Landmark, ShieldCheck, FileCheck, Layers, Sparkles } from "lucide-react";
+import { ChevronDown, Menu, XIcon, Building2, Landmark, ShieldCheck, FileCheck, Layers, Sparkles, Snowflake, TreePine } from "lucide-react";
 import React from "react";
 import Container from "@/components/container";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/Manalix_Logo_CorelDRAW_Import.svg";
 import { useLanguage } from "@/context/language-context";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { useActiveFestival, SantaCapSvg, HollyLeavesSvg } from "@/components/sections/shared/festival-theme";
 
 const solutions = [
   {
@@ -60,6 +61,9 @@ const Navbar = () => {
   const [mobileSolutionsOpen, setMobileSolutionsOpen] = React.useState(false);
   const { t } = useLanguage();
   const location = useLocation();
+  const { festival } = useActiveFestival();
+  const isChristmas = festival?.id === "christmas";
+  const isNewYear = festival?.id === "new-year";
 
   const pages = [
     { name: t.nav.home, href: "/" },
@@ -71,9 +75,42 @@ const Navbar = () => {
 
   return (
     <header className="w-full md:top-6 top-4 mx-auto absolute z-40 px-4">
-      <Container className="flex justify-between items-center bg-gradient-to-r from-white via-slate-100/95 to-slate-200/90 backdrop-blur-xl border border-white/80 rounded-full py-2.5 md:py-3 px-6 md:px-8 shadow-[0_8px_30px_rgb(0,0,0,0.25)] min-h-[76px] md:min-h-[88px]">
-        {/* Logo */}
-        <Link to="/" className="flex items-center space-x-2 w-fit shrink-0">
+      <Container
+        className={`relative flex justify-between items-center bg-gradient-to-r from-white via-slate-100/95 to-slate-200/90 backdrop-blur-xl rounded-full py-2.5 md:py-3 px-6 md:px-8 shadow-[0_8px_30px_rgb(0,0,0,0.25)] min-h-[76px] md:min-h-[88px] transition-all duration-300 ${
+          isChristmas
+            ? "border-2 border-rose-500/40 shadow-[0_8px_30px_rgba(220,38,38,0.18)]"
+            : isNewYear
+            ? "border-2 border-amber-400/50 shadow-[0_8px_30px_rgba(251,191,36,0.18)]"
+            : "border border-white/80"
+        }`}
+      >
+        {/* Subtle Festival Accents Inside White Pill Navbar */}
+        {isChristmas && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+          >
+            <Snowflake className="absolute top-2 left-1/3 w-3.5 h-3.5 text-sky-400/45 animate-pulse" />
+            <Snowflake className="hidden md:block absolute bottom-2 left-[52%] w-3 h-3 text-sky-500/40" />
+            <TreePine className="hidden xl:block absolute top-2.5 right-[29%] w-3.5 h-3.5 text-emerald-600/40" />
+            <HollyLeavesSvg className="absolute -bottom-1 right-6 w-7 h-7 opacity-80" />
+          </div>
+        )}
+        {isNewYear && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+          >
+            <Sparkles className="absolute top-2.5 left-1/3 w-3.5 h-3.5 text-amber-500/55 animate-pulse" />
+            <Sparkles className="hidden md:block absolute bottom-2.5 right-[28%] w-3.5 h-3.5 text-cyan-500/50" />
+          </div>
+        )}
+
+        {/* Logo with Festive Cap */}
+        <Link to="/" className="relative flex items-center space-x-2 w-fit shrink-0">
+          {isChristmas && (
+            <SantaCapSvg className="absolute -top-3.5 -left-2.5 w-8 h-8 md:w-9 md:h-9 -rotate-12 z-10 drop-shadow-sm pointer-events-none" />
+          )}
           <img
             src={logo}
             alt="Manalix Technologies Private Limited"
@@ -291,12 +328,27 @@ const Navbar = () => {
         {/* Desktop CTA & Language */}
         <div className="hidden lg:flex gap-3 items-center w-fit shrink-0 justify-end">
           <LanguageSwitcher variant="navbar" />
-          <Button
-            asChild
-            className="relative overflow-hidden group bg-gradient-to-b from-slate-900 to-black hover:from-slate-800 hover:to-slate-900 text-white font-semibold text-[15px] px-6 py-2.5 h-auto rounded-full border border-white/20 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl cursor-pointer"
-          >
-            <Link to="/contact">Book Free Demo</Link>
-          </Button>
+          <div className="relative">
+            {isChristmas && (
+              <SantaCapSvg className="absolute -top-3.5 -right-2 w-7 h-7 rotate-12 z-20 drop-shadow-sm pointer-events-none" />
+            )}
+            <Button
+              asChild
+              className={`relative overflow-hidden group text-white font-semibold text-[15px] px-6 py-2.5 h-auto rounded-full border shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl cursor-pointer ${
+                isChristmas
+                  ? "bg-gradient-to-b from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 border-rose-300/40"
+                  : isNewYear
+                  ? "bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 border-amber-200/40 text-slate-950"
+                  : "bg-gradient-to-b from-slate-900 to-black hover:from-slate-800 hover:to-slate-900 border-white/20"
+              }`}
+            >
+              <Link to="/contact" className="flex items-center gap-1.5">
+                {isChristmas && <TreePine className="w-4 h-4 text-emerald-200 shrink-0" />}
+                {isNewYear && <Sparkles className="w-4 h-4 text-slate-950 shrink-0" />}
+                <span>Book Free Demo</span>
+              </Link>
+            </Button>
+          </div>
         </div>
       </Container>
     </header>
